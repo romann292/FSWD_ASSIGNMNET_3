@@ -1,0 +1,445 @@
+{
+	"info": {
+		"_postman_id": "fixflow-postman-cs301-collection",
+		"name": "FixFlow - Campus Maintenance API (241878)",
+		"description": "Comprehensive Postman Collection covering all endpoints and acceptance test scenarios for CS-301 Fall 2026 Assignment 2.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Register Requester (Success)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Ali Ahmed\",\n  \"email\": \"ali.ahmed@student.edu\",\n  \"password\": \"Password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Register - Reject Duplicate Email",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Ali Ahmed Duplicate\",\n  \"email\": \"ali.ahmed@student.edu\",\n  \"password\": \"Password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Register - Reject Role Escalation",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Hacker Escalation\",\n  \"email\": \"hacker@student.edu\",\n  \"password\": \"Password123\",\n  \"role\": \"DISPATCHER\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login Dispatcher",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.data && jsonData.data.accessToken) {",
+									"    pm.environment.set(\"dispatcherToken\", jsonData.data.accessToken);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"dispatcher@fixflow.edu\",\n  \"password\": \"Password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login Technician 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.data && jsonData.data.accessToken) {",
+									"    pm.environment.set(\"technicianToken\", jsonData.data.accessToken);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"tech.ali@fixflow.edu\",\n  \"password\": \"Password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login Requester 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.data && jsonData.data.accessToken) {",
+									"    pm.environment.set(\"requesterToken\", jsonData.data.accessToken);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"sarah.ahmed@fixflow.edu\",\n  \"password\": \"Password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Categories",
+			"item": [
+				{
+					"name": "List Active Categories",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/categories",
+							"host": ["{{baseUrl}}"],
+							"path": ["categories"]
+						}
+					}
+				},
+				{
+					"name": "Create Category (Dispatcher Only)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{dispatcherToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"HVAC Ventilation\",\n  \"description\": \"Air conditioning, chillers, heating, and ventilation systems.\",\n  \"active\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/categories",
+							"host": ["{{baseUrl}}"],
+							"path": ["categories"]
+						}
+					}
+				},
+				{
+					"name": "Deactivate Category (Dispatcher Only)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{dispatcherToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"active\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/categories/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["categories", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Service Requests Workflow",
+			"item": [
+				{
+					"name": "Create Request (Requester)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.data && jsonData.data.id) {",
+									"    pm.environment.set(\"currentRequestId\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Overhead projector fan broken\",\n  \"description\": \"The multimedia projector fan in seminar room 3 is making loud clicking noises.\",\n  \"categoryId\": 3,\n  \"building\": \"IT Block\",\n  \"room\": \"Room-302\",\n  \"priority\": \"HIGH\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/requests",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests"]
+						}
+					}
+				},
+				{
+					"name": "List Requests (Filtered & Paginated)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/requests?search=projector&page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests"],
+							"query": [
+								{ "key": "search", "value": "projector" },
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Request Details (Scoped)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/requests/{{currentRequestId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests", "{{currentRequestId}}"]
+						}
+					}
+				},
+				{
+					"name": "Edit Request (OPEN only)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Overhead projector fan completely seized\",\n  \"description\": \"The multimedia projector fan in seminar room 3 has completely halted and overheats.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/requests/{{currentRequestId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests", "{{currentRequestId}}"]
+						}
+					}
+				},
+				{
+					"name": "Assign Technician (Dispatcher)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{dispatcherToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"technicianId\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/requests/{{currentRequestId}}/assign",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests", "{{currentRequestId}}", "assign"]
+						}
+					}
+				},
+				{
+					"name": "Start Work (Assigned Tech)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/requests/{{currentRequestId}}/start",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests", "{{currentRequestId}}", "start"]
+						}
+					}
+				},
+				{
+					"name": "Resolve Work (Assigned Tech)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resolutionNote\": \"Replaced cooling exhaust fan motor and cleared heat sink dust filters.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/requests/{{currentRequestId}}/resolve",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests", "{{currentRequestId}}", "resolve"]
+						}
+					}
+				},
+				{
+					"name": "Close Request (Requester)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/requests/{{currentRequestId}}/close",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests", "{{currentRequestId}}", "close"]
+						}
+					}
+				},
+				{
+					"name": "Submit Feedback (Requester)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rating\": 5,\n  \"comment\": \"Exceptional repair speed and very clean work!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/requests/{{currentRequestId}}/feedback",
+							"host": ["{{baseUrl}}"],
+							"path": ["requests", "{{currentRequestId}}", "feedback"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Dashboards",
+			"item": [
+				{
+					"name": "Dashboard - Dispatcher View",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{dispatcherToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard",
+							"host": ["{{baseUrl}}"],
+							"path": ["dashboard"]
+						}
+					}
+				},
+				{
+					"name": "Dashboard - Requester View",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard",
+							"host": ["{{baseUrl}}"],
+							"path": ["dashboard"]
+						}
+					}
+				},
+				{
+					"name": "Dashboard - Technician View",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard",
+							"host": ["{{baseUrl}}"],
+							"path": ["dashboard"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
+
